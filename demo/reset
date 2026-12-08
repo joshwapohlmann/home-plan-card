@@ -1,0 +1,18 @@
+#!/bin/sh
+# Returns the demo home to its initial state: removes the container, moves the demo state
+# (configuration, database) and its login to backups/demo-<time>/ in the data directory and
+# starts afresh with a new user; the listen address stays.
+set -eu
+NAME=home-plan-demo
+root=$(cd "$(dirname "$0")/.." && pwd)
+. "$root/demo/paths.sh"
+
+docker rm -f "$NAME" >/dev/null 2>&1 || true
+if [ -d "$HP_DEMO" ] || [ -f "$HP_DEMO_CREDENTIALS" ]; then
+  dest="$HP_BACKUPS/demo-$(date +%Y%m%d-%H%M%S)"
+  (umask 077 && mkdir -p "$dest")
+  [ ! -d "$HP_DEMO" ] || mv -- "$HP_DEMO" "$dest/demo"
+  [ ! -f "$HP_DEMO_CREDENTIALS" ] || mv -- "$HP_DEMO_CREDENTIALS" "$dest/credentials.json"
+  echo "previous demo state moved to $dest"
+fi
+exec "$root/demo/start"

@@ -1,0 +1,33 @@
+{
+  "name": "home-plan",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Home Assistant dashboard card drawing a 2D floor plan of the home, one view per topic.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joshwapohlmann/home-plan-card.git"
+  },
+  "homepage": "https://github.com/joshwapohlmann/home-plan-card#readme",
+  "bugs": {
+    "url": "https://github.com/joshwapohlmann/home-plan-card/issues"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/heat-worker.ts --bundle --minify --format=iife --target=es2022 --outfile=build/heat-worker.txt --log-level=warning && esbuild src/home-plan-card.ts --bundle --minify --format=esm --target=es2022 --loader:.txt=text --outfile=dist/home-plan-card.js --log-level=warning",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "lit": "3.3.3"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "esbuild": "0.28.2",
+    "playwright": "1.65.1",
+    "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

@@ -1,0 +1,35 @@
+# [impl->dsn~github-release~1]
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: The tag names the package version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "tag ${GITHUB_REF_NAME} is not v${version}, the package version" >&2
+            exit 1
+          fi
+      - run: npm test
+      - run: npm run build
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: dist/home-plan-card.js
+          fail_on_unmatched_files: true
+          generate_release_notes: true

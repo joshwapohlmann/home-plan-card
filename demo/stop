@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stops the demo Home Assistant; its state stays for the next demo/start.
+set -eu
+docker stop home-plan-demo >/dev/null
+echo "demo home stopped"

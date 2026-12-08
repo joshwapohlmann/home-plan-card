@@ -1,0 +1,7 @@
+node_modules/
+.venv/
+dist/
+local/
+build/
+.DS_Store
+.worktrees/

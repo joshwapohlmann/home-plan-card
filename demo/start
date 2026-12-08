@@ -1,0 +1,100 @@
+#!/bin/sh
+# Deploys the demo: builds the card, copies it under its content hash into the configuration,
+# writes the demo configuration and starts the demo Home Assistant on http://127.0.0.1:8123;
+# restarts it when already running. `npm run build` alone never changes what the demo serves.
+# See demo/README.md.
+# Instance data lives in the XDG directories under home-plan/ (demo/paths.sh, demo/README.md).
+# REAL_PLAN: card YAML of a real plan for the "Real plan" dashboard; remembered in
+# demo/real-plan in the config directory, so later starts keep it; REAL_PLAN= (empty) drops the
+# dashboard. Without either, real-plan.yaml in the data directory when it exists. Fails when the
+# remembered file is missing, or when no file is found while the current configuration has the
+# dashboard: it is never dropped silently.
+# LISTEN: a further address to publish the port on, such as the Mac's LAN address for testing on a
+# phone; remembered in demo/listen in the config directory, so demo/reset keeps it; LISTEN= (empty)
+# goes back to 127.0.0.1 only. A container published differently is recreated; its state is in
+# demo/ in the data directory.
+set -eu
+IMAGE=ghcr.io/home-assistant/home-assistant:2026.11.2
+NAME=home-plan-demo
+PORT=8123
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+. "$root/demo/paths.sh"
+config="$HP_DEMO_CONFIG"
+credentials="$HP_DEMO_CREDENTIALS"
+command -v docker >/dev/null || { echo "demo/start: docker not found" >&2; exit 1; }
+real_plan_file="$HP_CONFIG/demo/real-plan"
+if [ "${REAL_PLAN+set}" = set ]; then
+  (umask 077 && mkdir -p "$(dirname "$real_plan_file")")
+  case "$REAL_PLAN" in
+    ''|/*) printf '%s\n' "$REAL_PLAN" > "$real_plan_file" ;;
+    *) printf '%s\n' "$(pwd)/$REAL_PLAN" > "$real_plan_file" ;;
+  esac
+fi
+cd "$root"
+
+npm run --silent build
+mkdir -p "$config"
+(umask 077 && mkdir -p "$(dirname "$credentials")")
+if [ -f "$real_plan_file" ]; then
+  real_plan=$(cat "$real_plan_file")
+  if [ -n "$real_plan" ] && [ ! -f "$real_plan" ]; then
+    echo "demo/start: the real plan $real_plan (remembered in $real_plan_file) is missing; set REAL_PLAN=<file>, or REAL_PLAN= to drop the Real plan dashboard" >&2
+    exit 1
+  fi
+elif [ -f "$HP_REAL_PLAN" ]; then
+  real_plan="$HP_REAL_PLAN"
+else
+  real_plan=
+  if grep -q 'real-plan' "$config/configuration.yaml" 2>/dev/null; then
+    echo "demo/start: the running demo has a Real plan dashboard, but no real plan file is set; set REAL_PLAN=<file>, or REAL_PLAN= to drop it" >&2
+    exit 1
+  fi
+fi
+real_card=
+if [ -n "$real_plan" ]; then
+  # YAML to JSON with the image's own Python and PyYAML, without network.
+  real_card="$HP_DEMO_REAL_CARD"
+  docker run --rm -i --network none --entrypoint python3 "$IMAGE" \
+    -c 'import json, sys, yaml; json.dump(yaml.safe_load(sys.stdin), sys.stdout)' < "$real_plan" > "$real_card"
+fi
+node demo/generate.ts "$config" dist/home-plan-card.js $real_card
+
+# Sample footage for the cameras: a generated test pattern, no download.
+if [ ! -f "$config/demo-media/camera.mp4" ]; then
+  docker run --rm --network none -v "$config/demo-media:/out" --entrypoint ffmpeg "$IMAGE" \
+    -loglevel error -f lavfi -i testsrc2=size=640x360:rate=10 -t 20 \
+    -c:v libx264 -pix_fmt yuv420p -crf 30 /out/camera.mp4
+fi
+
+listen_file="$HP_DEMO_LISTEN"
+if [ "${LISTEN+set}" = set ]; then
+  printf '%s\n' "$LISTEN" > "$listen_file"
+fi
+listen=
+[ -f "$listen_file" ] && listen=$(cat "$listen_file")
+want=$(printf '127.0.0.1:%s\n%s' "$PORT" "${listen:+$listen:$PORT}" | sed '/^$/d' | sort | tr '\n' ' ')
+have=$(docker port "$NAME" 8123/tcp 2>/dev/null | sort | tr '\n' ' ' || true)
+
+running=$(docker inspect -f '{{.State.Running}}' "$NAME" 2>/dev/null || true)
+mounts=$(docker inspect -f '{{range .Mounts}}{{.Source}} {{end}}' "$NAME" 2>/dev/null || true)
+if [ -n "$running" ] && [ "$have" != "$want" ]; then
+  echo "demo/start: publishing on $want instead of ${have:-nothing}; recreating the container"
+  docker rm -f "$NAME" >/dev/null
+  running=
+elif [ -n "$running" ] && [ "$mounts" != "$config " ]; then
+  echo "demo/start: container mounts $mounts; recreating it with the configuration only"
+  docker rm -f "$NAME" >/dev/null
+  running=
+fi
+case "$running" in
+  true) docker restart "$NAME" >/dev/null ;;
+  false) docker start "$NAME" >/dev/null ;;
+  *) docker run -d --name "$NAME" -p "127.0.0.1:$PORT:8123" ${listen:+-p "$listen:$PORT:8123"} \
+       -v "$config:/config" "$IMAGE" >/dev/null ;;
+esac
+
+node demo/provision.ts "http://127.0.0.1:$PORT" "$credentials" $real_card
+echo "demo home: http://127.0.0.1:$PORT/home-plan (login in $credentials)"
+[ -z "$real_card" ] || echo "real plan: http://127.0.0.1:$PORT/real-plan"
+[ -z "$listen" ] || echo "also on: http://$listen:$PORT"
