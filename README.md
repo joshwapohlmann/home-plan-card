@@ -2,6 +2,9 @@
 
 <img src="docs/images/icon.svg" alt="Home Plan Card icon" width="96">
 
+> [!IMPORTANT]
+> Home Plan Card is no longer developed. [Device Floorplan](https://github.com/JohnKotrolos/ha-device-floorplan) covers its features and more, and is the recommended alternative. The card stays available as it is; issues and pull requests are not followed up.
+
 A Home Assistant dashboard card that draws a 2D floor plan of the home, with one view per topic (light, heating, security, energy), each showing its devices where they are over a colouring of the view's data.
 
 ## Features
