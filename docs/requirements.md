@@ -451,7 +451,7 @@ Needs: dsn
 
 `feat~install-through-store~1`
 
-The card is installed and updated through Home Assistant's plugin store, as other third-party plugins are.
+The card is installed and updated through Home Assistant's Marketplace, as other third-party cards are.
 
 Priority: MUST
 

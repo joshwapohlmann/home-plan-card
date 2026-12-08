@@ -1,5 +1,7 @@
 # Home Plan Card
 
+<img src="docs/images/icon.svg" alt="Home Plan Card icon" width="96">
+
 A Home Assistant dashboard card that draws a 2D floor plan of the home, with one view per topic (light, heating, security, energy), each showing its devices where they are over a colouring of the view's data.
 
 ## Features
@@ -37,12 +39,12 @@ The card adds no Home Assistant integration. It runs in the browser with the vie
 
 ### Install
 
-<!-- [impl->dsn~github-release~1] -->
+<!-- [impl->dsn~github-release~2] -->
 
-Through HACS:
+Through Home Assistant's Marketplace (Home Assistant 2026.11 or newer):
 
-1. HACS → ⋮ → Custom repositories → add `https://github.com/joshwapohlmann/home-plan-card`, type Dashboard.
-2. Open "Home Plan Card" in HACS and download it; HACS adds the dashboard resource `/hacsfiles/home-plan-card/home-plan-card.js` when resources are managed in the UI, otherwise add it by hand as a JavaScript module.
+1. Settings → Marketplace → Add from link → `joshwapohlmann/home-plan-card` → Add.
+2. Open "Home Plan Card" and install it; the Marketplace adds the dashboard resource `/local/community/home-plan-card/home-plan-card.js` itself, or, when dashboard resources are managed in YAML, shows the resource to add by hand.
 3. Add the card: edit a dashboard, add a card, choose "Home Plan Card" and draw the plan in its editor, or paste the card YAML. For a full-screen plan, set that view's type to Panel.
 
 By hand: download `home-plan-card.js` from the latest GitHub Release, copy it to `/config/www/home-plan/` and add `/local/home-plan/home-plan-card.js?v=1` as a JavaScript module resource; raise `v` after each update so browsers load the new file.

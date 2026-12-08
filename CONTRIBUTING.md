@@ -39,8 +39,8 @@ The documentation follows three traced levels in OpenFastTrace:
 
 ## Releases
 
-- `package.json` holds the version; a tag `v<version>` on `main` starts `.github/workflows/release.yml`, which builds the card and attaches `home-plan-card.js` to the GitHub Release of that tag, from which HACS installs it.
-- `.github/workflows/validate.yml` runs the HACS validation on every push and daily.
+- `package.json` holds the version; a tag `v<version>` on `main` starts `.github/workflows/release.yml`, which builds the card and attaches `home-plan-card.js` to the GitHub Release of that tag, from which Home Assistant's Marketplace installs it.
+- `.github/workflows/validate.yml` runs the Marketplace validation (`hacs/action`) on every push and daily.
 
 ## Commits
 

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect width="256" height="256" rx="48" fill="#0b1e2d"/>
+  <!-- floor plan skewed like a window pane in perspective -->
+  <g transform="translate(128 128) scale(.86) skewX(-14) skewY(4) translate(-92 -86)">
+    <rect x="0" y="0" width="184" height="172" rx="6" fill="#123247" stroke="#e8eef3" stroke-width="10"/>
+    <!-- room fills -->
+    <rect x="5" y="5" width="87" height="81" fill="#f6b73c" opacity=".28"/>
+    <rect x="92" y="5" width="87" height="81" fill="#e8483f" opacity=".30"/>
+    <rect x="5" y="86" width="87" height="81" fill="#3fb4e8" opacity=".28"/>
+    <rect x="92" y="86" width="87" height="81" fill="#46c46a" opacity=".28"/>
+    <!-- inner walls with door gaps -->
+    <path d="M92 5 V58 M92 92 V167 M5 86 H50 M80 86 H138 M162 86 H179" stroke="#e8eef3" stroke-width="7" fill="none" stroke-linecap="square"/>
+    <g transform="translate(48 42) skewY(-4) skewX(14)" stroke="#f6b73c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-14 4 a16 16 0 1 1 28 0 c-5 6 -6 9 -6 14 h-16 c0 -5 -1 -8 -6 -14z" fill="#f6b73c" fill-opacity=".25"/><path d="M-7 26 h14"/></g>
+    <g transform="translate(136 42) skewY(-4) skewX(14)" stroke="#e8483f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M0 -24 c10 12 18 20 18 32 a18 18 0 0 1 -36 0 c0 -8 6 -14 10 -18 c0 8 4 12 8 12 c2 -8 0 -16 0 -26z" fill="#e8483f" fill-opacity=".25"/></g>
+    <g transform="translate(48 128) skewY(-4) skewX(14)" stroke="#3fb4e8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M0 -24 l20 8 v12 c0 14 -9 24 -20 30 c-11 -6 -20 -16 -20 -30 v-12z" fill="#3fb4e8" fill-opacity=".25"/></g>
+    <g transform="translate(136 128) skewY(-4) skewX(14)" stroke="#46c46a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 -26 l-18 30 h14 l-4 24 l18 -32 h-14z" fill="#46c46a" fill-opacity=".35"/></g>
+  </g>
+</svg>

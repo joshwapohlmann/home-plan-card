@@ -303,13 +303,13 @@ Needs: impl
 
 ### Releases on GitHub for the store
 
-`dsn~github-release~1`
+`dsn~github-release~2`
 
-The project is a public GitHub repository; a tag `v<version>` makes a GitHub Actions workflow build the card with `npm ci && npm run build` and attach `dist/home-plan-card.js` to a GitHub Release of that tag, and the store installs the card from the latest release as a custom repository of type Dashboard; `hacs.json` names the file, hides the default branch and sets the minimum Home Assistant version, and a second workflow runs the store's validation action on every push and daily; the built card is never committed.
+The project is a public GitHub repository; a tag `v<version>` makes a GitHub Actions workflow build the card with `npm ci && npm run build` and attach `dist/home-plan-card.js` to a GitHub Release of that tag, and Home Assistant's Marketplace installs the card from the latest release, added from a link as a repository of type Dashboard; the manifest `hacs.json` names the file, hides the default branch and sets the minimum Home Assistant version, and a second workflow runs the Marketplace's validation action (`hacs/action`, category `plugin`) on every push and daily; the built card is never committed.
 
 Rationale:
 
-Decided by the maintainer. The store reads only public GitHub repositories and takes a plugin's file from the latest release's assets before the repository's root or `dist/` (hacs.xyz, Publish, Plugin; HACS source, `repositories/plugin.py`). A release built from the tagged source cannot drift from it. Rejected: a committed root build, which can fall out of step with `src/` at a tag; a private repository, which the store does not read. Nothing about a real home is in the repository: the demo and the tests use the invented demo home, and a user's plan lives in the dashboard configuration.
+Decided by the maintainer. Since Home Assistant 2026.11 the former HACS ships in core as the Marketplace (Settings → Marketplace); it keeps the publisher side of HACS: the `hacs.json` manifest, the `plugin` category, the `hacs/default` catalog and the `hacs/action` validator. It reads only public GitHub repositories and takes a card's file from the latest release's assets before the repository's root or `dist/`, and serves it under `/local/community/<repository>/` (contributors.home-assistant.io, Marketplace, Dashboard guide). A release built from the tagged source cannot drift from it. Rejected: a committed root build, which can fall out of step with `src/` at a tag; a private repository, which the store does not read. Nothing about a real home is in the repository: the demo and the tests use the invented demo home, and a user's plan lives in the dashboard configuration.
 
 Covers:
 
